@@ -6,12 +6,16 @@ from openai import OpenAI, OpenAIError
 from dotenv import load_dotenv
 
 # Load API key from .env
+import os
+
 load_dotenv()
 
-# Connect to OpenAI
-client = OpenAI()
+api_key = os.getenv("OPENAI_API_KEY")
 
-app = FastAPI(title="Dynamic Multimodal Personalization API")
+if not api_key:
+    raise RuntimeError("OPENAI_API_KEY is missing")
+
+client = OpenAI(api_key=api_key)
 
 # Enable frontend connection
 app.add_middleware(
@@ -25,6 +29,7 @@ app.add_middleware(
 # Input structure
 class UserInput(BaseModel):
     name: str
+    interests: list[str] = []
     message: str
 
 # Home endpoint
@@ -43,8 +48,11 @@ def personalize(data: UserInput):
                 "Generate a helpful, natural and personalized response "
                 "based on the user's interests or message."
             ),
-            input=f"User name: {data.name}\nInterests: {data.message}",
-            max_output_tokens=200
+            input=f"""
+User name: {data.name}
+Interests: {', '.join(data.interests)}
+User message: {data.message}
+"""
         )
 
         return {
@@ -52,8 +60,12 @@ def personalize(data: UserInput):
             "personalized_message": response.output_text
         }
 
-    except OpenAIError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail="AI service failed. Check your API key, billing and model access."
-        ) from exc
+   except OpenAIError as exc:
+    print(
+        f"OpenAI API Error: {type(exc).__name__}: {exc}",
+        flush=True
+    )
+    raise HTTPException(
+        status_code=502,
+        detail="OpenAI service error. Check Render logs."
+    ) from exc
