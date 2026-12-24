@@ -4,29 +4,119 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dynamic Multimodal Personalization</title>
-    <link rel="stylesheet" href="style.css">
+    <title>AI Personalization</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 5px 20px #0002;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            box-sizing: border-box;
+            border-radius: 7px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eff6ff;
+            border-radius: 8px;
+        }
+    </style>
 </head>
+
 <body>
 
-    <div class="container">
-        <h1>Personalization API</h1>
-        <p>Enter your details to generate a personalized message.</p>
+<div class="container">
 
-        <form id="personalizeForm">
-            <label>Your Name</label>
-            <input type="text" id="name" placeholder="Enter your name" required>
+    <h1>AI Personalization</h1>
 
-            <label>Your Message</label>
-            <textarea id="message" placeholder="Enter your message" required></textarea>
+    <p>Enter your details to get a personalized response.</p>
 
-            <button type="submit">Personalize</button>
-        </form>
+    <input type="text" id="name" placeholder="Enter your name">
 
-        <div id="result"></div>
-    </div>
+    <textarea id="message" placeholder="Enter your interests"></textarea>
 
-    <script src="script.js"></script>
-    <script src="app.js"></script>
+    <button onclick="personalize()">Generate Response</button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+async function personalize() {
+
+    const name = document.getElementById("name").value;
+    const message = document.getElementById("message").value;
+    const result = document.getElementById("result");
+
+    if (!name || !message) {
+        result.innerText = "Please enter both fields.";
+        return;
+    }
+
+    result.innerText = "Generating response...";
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/personalize",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name: name,
+                    message: message
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(JSON.stringify(data));
+        }
+
+        result.innerText = data.personalized_message;
+
+    } catch (error) {
+        result.innerText = "Error: " + error.message;
+    }
+}
+</script>
+
 </body>
 </html>
